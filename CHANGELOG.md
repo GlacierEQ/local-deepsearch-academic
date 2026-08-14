@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2 — 2026-08-14
+
+- Align Ruff isort sections (`academic_deepsearch` / `tests` as first-party) so Linux CI lint matches local formatting.
+
 ## 0.1.1 — 2026-08-14
 
 - Fix CI collection: put the repo root on `pytest` `pythonpath` and ship `tests` as a package so `tests.fakes` imports on Linux runners.

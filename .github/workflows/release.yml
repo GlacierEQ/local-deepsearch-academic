@@ -55,9 +55,10 @@ jobs:
           print(text)
           PY
           )
-          gh release create "${{ steps.version.outputs.tag }}" \
-            --title "academic-deepsearch ${{ steps.version.outputs.version }}" \
-            --notes "$NOTES" \
-            --verify-tag || gh release create "${{ steps.version.outputs.tag }}" \
-            --title "academic-deepsearch ${{ steps.version.outputs.version }}" \
-            --notes "$NOTES"
+          if gh release view "${{ steps.version.outputs.tag }}" >/dev/null 2>&1; then
+            echo "Release ${{ steps.version.outputs.tag }} already exists"
+          else
+            gh release create "${{ steps.version.outputs.tag }}" \
+              --title "academic-deepsearch ${{ steps.version.outputs.version }}" \
+              --notes "$NOTES"
+          fi

@@ -30,7 +30,7 @@ from academic_deepsearch.reports.pdf import generate_bibliography_pdf, generate_
 from academic_deepsearch.search.mock import MockSearcher, create_mock_data
 from academic_deepsearch.search.semantic_scholar import SemanticScholarSearcher
 
-__version__ = "0.1.1"
+__version__ = "0.1.2"
 
 __all__ = [
     "DEFAULT_PUBLISHERS",

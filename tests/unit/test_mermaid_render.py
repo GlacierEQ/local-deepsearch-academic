@@ -1,4 +1,5 @@
 import requests
+
 from academic_deepsearch.reports.mermaid import render_mermaid_to_image
 
 

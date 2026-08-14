@@ -1,6 +1,7 @@
+from langchain_core.documents import Document
+
 from academic_deepsearch.models import DiscardRecord
 from academic_deepsearch.reports.pdf import generate_bibliography_pdf, generate_pdf_report
-from langchain_core.documents import Document
 
 
 def test_pdf_without_diagram_does_not_raise():

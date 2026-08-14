@@ -1,5 +1,6 @@
-from academic_deepsearch.qa.answer import answer_question, collect_source_urls
 from langchain_core.documents import Document
+
+from academic_deepsearch.qa.answer import answer_question, collect_source_urls
 from tests.fakes import FailingLLM, FakeLLM
 
 

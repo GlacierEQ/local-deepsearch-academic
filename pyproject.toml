@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "academic-deepsearch"
-version = "0.1.1"
+version = "0.1.2"
 description = "Academic deep-search library: Semantic Scholar, RAPTOR indexing, and llama.cpp-backed QA."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -79,3 +79,6 @@ src = ["academic_deepsearch", "tests", "app.py"]
 [tool.ruff.lint]
 select = ["E", "F", "I", "W"]
 ignore = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["academic_deepsearch", "tests"]

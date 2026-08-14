@@ -7,4 +7,4 @@ def test_public_exports_exist():
 
 
 def test_version():
-    assert ads.__version__ == "0.1.1"
+    assert ads.__version__ == "0.1.2"

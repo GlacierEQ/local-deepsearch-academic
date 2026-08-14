@@ -5,6 +5,8 @@ from datetime import datetime
 from uuid import uuid4
 
 import streamlit as st
+from dotenv import load_dotenv
+
 from academic_deepsearch import (
     DEFAULT_PUBLISHERS,
     ResearchConfig,
@@ -23,7 +25,6 @@ from academic_deepsearch.progress import ProgressReporter
 from academic_deepsearch.qa.answer import collect_source_urls
 from academic_deepsearch.search.mock import MockSearcher
 from academic_deepsearch.search.semantic_scholar import SemanticScholarSearcher
-from dotenv import load_dotenv
 
 load_dotenv()
 

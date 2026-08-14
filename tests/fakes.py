@@ -3,10 +3,11 @@ from __future__ import annotations
 import hashlib
 from typing import Any, Iterable, List, Sequence
 
-from academic_deepsearch.models import Paper, SearchOutcome
-from academic_deepsearch.progress import ProgressReporter
 from langchain_core.embeddings import Embeddings
 from langchain_core.runnables import Runnable
+
+from academic_deepsearch.models import Paper, SearchOutcome
+from academic_deepsearch.progress import ProgressReporter
 
 
 class FakeMessage:

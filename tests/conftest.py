@@ -3,9 +3,10 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+from langchain_core.documents import Document
+
 from academic_deepsearch.models import DEFAULT_PUBLISHERS, Paper, ResearchConfig
 from academic_deepsearch.search.mock import create_mock_data
-from langchain_core.documents import Document
 from tests.fakes import FakeEmbeddings, FakeLLM
 
 

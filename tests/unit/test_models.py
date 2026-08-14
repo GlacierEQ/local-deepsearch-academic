@@ -1,4 +1,5 @@
 import pytest
+
 from academic_deepsearch.models import ResearchConfig, ResearchResult
 
 

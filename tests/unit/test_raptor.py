@@ -1,9 +1,10 @@
 from pathlib import Path
 
+from langchain_core.documents import Document
+
 from academic_deepsearch.progress import RecordingReporter
 from academic_deepsearch.raptor.checkpoint import load_checkpoint, save_checkpoint
 from academic_deepsearch.raptor.index import RAPTORIndex
-from langchain_core.documents import Document
 from tests.fakes import FakeEmbeddings, FakeLLM
 
 
