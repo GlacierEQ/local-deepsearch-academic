@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1 — 2026-08-14
+
+- Fix CI collection: put the repo root on `pytest` `pythonpath` and ship `tests` as a package so `tests.fakes` imports on Linux runners.
+
 ## 0.1.0 — 2026-08-13
 
 First packaged release.

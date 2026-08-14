@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "academic-deepsearch"
-version = "0.1.0"
+version = "0.1.1"
 description = "Academic deep-search library: Semantic Scholar, RAPTOR indexing, and llama.cpp-backed QA."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -53,6 +53,7 @@ include = ["academic_deepsearch*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 addopts = "-m \"not live\" --strict-markers"
 markers = [
     "live: hits the network, Semantic Scholar, or a llama.cpp server",
