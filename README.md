@@ -1,90 +1,143 @@
-# ![deep-research](https://github.com/user-attachments/assets/b98d01cb-0d7d-4cd9-a117-8af29d0b47e8)
+# Academic Deep Search & QA
 
-## Academic Deep Search & QA 📚🧠
+A local research assistant: you give it a topic, it searches [Semantic Scholar](https://www.semanticscholar.org/product/api), filters papers, builds a [RAPTOR](https://arxiv.org/abs/2401.18059) summary tree, and answers questions from that corpus. Chat, summarization, and embeddings all go through a **llama.cpp `llama-server`** over its OpenAI-compatible `/v1` API.
 
-I built this tool to solve a problem I know well: you need to dive into a new research topic, but you're faced with a mountain of papers to find, filter, and read. This app is designed to be a personal research assistant that automates the entire pipeline, from discovery to insight.
+The algorithms live in an installable Python package, `academic_deepsearch`. Streamlit is only the UI.
 
-You give it a topic, and it builds a custom, chat-ready knowledge base from thousands of real academic articles, all powered by local LLMs through Ollama. It turns days of manual work into a focused, interactive Q&A session.
+## What it does
 
-## So, What Does It Actually Do? 🤔
+1. **Paper discovery** — Semantic Scholar bulk search (or a built-in mock corpus in debug mode).
+2. **Filtering** — publisher / journal match, drop papers with no abstract, then an LLM yes/no relevance check.
+3. **RAPTOR indexing** — cluster chunks, summarize clusters, repeat until one root; retrieve from the full tree via FAISS.
+4. **Conversational QA** — answers are grounded in retrieved nodes only.
+5. **Exports** — academic-style PDF report, pipeline Mermaid diagram, and a bibliography of kept and discarded papers.
 
-This app is a multi-stage, intelligent pipeline that transforms a simple query into a fully interactive knowledge base.
+## Tech stack
 
-*   🔍 **Automated Paper Discovery:** Instead of simple scraping, the app leverages the powerful **Semantic Scholar API** to search through millions of academic papers, finding thousands of relevant candidates for your topic in moments.
-*   🎯 **Intelligent Filtering:** It runs a two-stage filtering process. First, it can narrow the field by publisher names found in the abstracts. Then, a local LLM reads the abstract of each remaining paper to verify its relevance to your query, ensuring only the most on-topic articles proceed.
-*   📥 **Robust Downloading:** It intelligently downloads only the available Open Access PDFs, checking file headers to avoid saving invalid files or login pages. With built-in retries and backoff, it's designed to handle thousands of downloads without failing.
-*   🦖 **Advanced Indexing with RAPTOR:** This is where the magic happens. Instead of just chunking text, it uses the **RAPTOR** (Recursive Abstractive Processing for Tree-Organized Retrieval) method. This builds a multi-level tree of summaries, allowing the AI to understand the research from fine-grained details to high-level concepts, resulting in far more insightful answers.
-*   💬 **Conversational QA:** Once the index is built, a Streamlit-powered chat interface lets you ask complex questions. You get answers synthesized *exclusively* from the knowledge within the downloaded papers.
-*   📤 **Professional Report Generation:** This is more than just a chat log. You can instantly transform your Q&A session into a polished, **academic-style report**. The app uses an LLM to rephrase your questions into formal section headers and rewrite the answers in an objective, academic tone. The final export includes this report, a visual diagram of the research pipeline, and a full bibliography of all cited sources.
+- **Library:** `academic_deepsearch` (LangGraph pipeline, RAPTOR, filters, reports)
+- **Search:** Semantic Scholar API
+- **Models:** llama.cpp `llama-server` (`/v1/chat/completions`, `/v1/embeddings`, `/v1/models`, `/health`)
+- **UI:** Streamlit
+- **Glue:** LangChain + `langchain-openai` pointed at the local server
 
-## The Tech Stack 🛠️
+## Requirements
 
-*   **Backend Logic:** [LangGraph](https://langchain-ai.github.io/langgraph/) 🦜🔗 for creating a resilient, stateful research pipeline.
-*   **Data Sourcing:** [Semantic Scholar API](https://www.semanticscholar.org/product/api) for comprehensive, structured access to academic literature.
-*   **Indexing:** A custom **RAPTOR** implementation for intelligent, multi-level retrieval.
-*   **AI Models:** Plugs into your local models via [Ollama](https://ollama.ai/). You can configure separate models for chat, summarization, and embeddings.
-*   **Frontend:** [Streamlit](https://streamlit.io/) 🎈 for a fast, interactive web UI.
-*   **The Glue:** The entire system is orchestrated with [LangChain](https://www.langchain.com/).
+- Python 3.11 or 3.12
+- A running [`llama-server`](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md)
+  - Chat GGUF on one port (default `8080`)
+  - Embeddings need pooling enabled (`--embeddings`), often on a **second** server (default `8081`)
+- Optional: Semantic Scholar access for live search (debug mode does not need it)
 
-## Getting Started 🚀
-
-Ready to build your own personal research assistant? Here’s how to get it running.
-
-### 1. Clone the Repo
+## Install
 
 ```bash
-git clone https://github.com/your-username/academic-deep-search.git
-cd academic-deep-search
+git clone https://github.com/iblameandrew/local-deepsearch-academic.git
+cd local-deepsearch-academic
+
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+source .venv/bin/activate
+
+pip install -e ".[app]"
 ```
 
-2. Set Up Your Environment
-This project uses a requirements.txt file, so setup is straightforward. Using a virtual environment is highly recommended.
-code
-Bash
-### 2. Create and activate a virtual environment
+For tests and lint: `pip install -e ".[dev]"`.
+
+`requirements.txt` pins the same runtime stack if you prefer a flat install.
+
+## Run llama.cpp
+
+Two processes are the usual setup, because one `llama-server` is typically either a chat model or an embedding model:
 
 ```bash
-python -m venv venv
-source venv/bin/activate  # On Windows, use `venv\Scripts\activate`
-
-
-# Install the dependencies
-pip install -r requirements.txt
-
+llama-server -m /path/to/chat.gguf --host 127.0.0.1 --port 8080
+llama-server -m /path/to/embed.gguf --host 127.0.0.1 --port 8081 --embeddings
 ```
 
-### 3. Get Ollama Running
+Environment variables (also used by Docker):
 
-This app is designed to run entirely on your local machine using Ollama.
-Install Ollama if you haven't already.
-Pull the recommended models. You'll want a capable chat model and a specialized embedding model for the best results.
+| Variable | Default | Purpose |
+|---|---|---|
+| `LLAMA_CPP_BASE_URL` | `http://127.0.0.1:8080/v1` | Chat, relevance, summaries, report rewrite |
+| `LLAMA_CPP_EMBED_BASE_URL` | same as chat URL | Embeddings |
+| `LLAMA_CPP_API_KEY` | `sk-no-key` | Dummy key for the OpenAI client; set this if you started the server with `--api-key` |
 
+The sidebar talks to `GET /health` and `GET /v1/models`. If the server is down you can still type a model id by hand.
 
-```bash
-ollama pull qwen3:1.7b
-```
-
-```bash
-ollama pull mxbai-embed-large
-Ensure the Ollama server is running in the background.
-```
-
-### 4. Fire It Up! Run the Streamlit app from your terminal:
+## Run the app
 
 ```bash
 streamlit run app.py
 ```
 
-Your browser should open with the app ready to go. Configure your research topic and select your desired Ollama models in the sidebar, then kick off the research pipeline.
+Configure the topic, publishers, and llama.cpp URLs in the sidebar, then start the pipeline. Enable **Debug Mode** to run search against the built-in mock papers (the LLM still comes from llama.cpp).
 
-## Use Cases & Who This Is For
+## Use the library
 
-I built this with a few people in mind:
+```python
+from academic_deepsearch import (
+    ResearchConfig,
+    ResearchPipeline,
+    MockSearcher,
+)
 
-- Students & Academics: Writing a literature review? Point this at a topic and get a massive head start. Quickly identify key themes, synthesize arguments from dozens of papers, and generate a structured Q&A report to guide your writing.
-- Data Scientists & Engineers: Exploring a new machine learning architecture or a novel algorithm? Let the app grab the foundational papers and get you up to speed in minutes, not hours. Ask targeted questions about methodologies, datasets, and results.
-- Curious Minds: Want to learn about quantum computing, cellular biology, or ancient history? This is a powerful, interactive way to dive deep into any topic by engaging directly with the primary literature.
+config = ResearchConfig(
+    query="indoor air quality monitoring using machine learning",
+    publishers=["IEEE", "ACM", "Springer", "Elsevier", "Arxiv", "Scholar"],
+    max_results=100,
+    llm_base_url="http://127.0.0.1:8080/v1",
+    embed_base_url="http://127.0.0.1:8081/v1",
+    chat_model="local",
+    embedding_model="local",
+)
+
+# Offline / tests: inject search + model fakes.
+# Live: omit searcher/llm/embeddings and the pipeline will call Semantic Scholar
+# and llama.cpp using the URLs above.
+result = ResearchPipeline(config, searcher=MockSearcher()).run()
+docs = result.retrieve("What clustering method is used?")
+```
+
+Lower-level helpers (`filter_by_publisher`, `filter_by_relevance`, `RAPTORIndex`, PDF/Mermaid/report builders) are exported from `academic_deepsearch`.
+
+The package does **not** import Streamlit. Pass a `ProgressReporter` if you want logs; tests use `NullReporter`.
+
+## Docker
+
+```bash
+# App container; llama-server stays on the host
+docker compose up app --build
+
+# Offline test image (no llama.cpp, no Semantic Scholar)
+docker compose run --rm test
+```
+
+The app container defaults `LLAMA_CPP_BASE_URL` to `http://host.docker.internal:8080/v1`.
+
+Optional compose profile `llm` starts `ghcr.io/ggml-org/llama.cpp:server` and expects `./models/chat.gguf` and `./models/embed.gguf`. It is not used in CI.
+
+```bash
+docker compose --profile llm up
+```
+
+## Tests and CI
+
+```bash
+pytest
+pytest --cov --cov-report=term-missing
+ruff check academic_deepsearch tests app.py
+```
+
+The default suite is offline. Tests marked `@pytest.mark.live` (network / llama.cpp) are excluded unless you pass `-m live`.
+
+GitHub Actions (`.github/workflows/ci.yml`) runs Ruff, pytest on Python 3.11 and 3.12, and builds both the `test` and `runtime` Docker stages.
+
+## Who this is for
+
+- **Students and academics** — literature review starting point, theme extraction, structured Q&A export.
+- **Engineers** — get up to speed on a method from the primary papers.
+- **Anyone** who wants a local, inspectable RAG loop over real abstracts.
 
 ## Contributing
 
-Got an idea? Found a bug? Feel free to open an issue or submit a pull request! I'd love to see what the community can build on top of this. Let's make research less of a chore.
+Issues and pull requests are welcome: [iblameandrew/local-deepsearch-academic](https://github.com/iblameandrew/local-deepsearch-academic).
